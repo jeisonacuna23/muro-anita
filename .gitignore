@@ -1,0 +1,18 @@
+# Archivos generados
+.gradle/
+build/
+app/build/
+
+# Logs de compilación
+build*.log
+
+# Configuración y credenciales privadas
+key.properties
+*.jks
+*.keystore
+
+# Configuración local de Android Studio
+local.properties
+
+# Archivos temporales
+*.tmp
