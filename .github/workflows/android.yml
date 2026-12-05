@@ -60,6 +60,21 @@ jobs:
           Path("key.properties").write_text(contenido)
           PY
 
+      - name: Usar AAPT2 estándar en GitHub
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          archivo = Path("gradle.properties")
+          lineas = archivo.read_text().splitlines()
+          lineas = [
+              linea for linea in lineas
+              if not linea.strip().startswith("android.aapt2FromMavenOverride=")
+          ]
+          archivo.write_text("\\n".join(lineas) + "\\n")
+          print("Configuración AAPT2 específica de Termux retirada en el runner.")
+          PY
+
       - name: Compilar muro-yo (editor)
         run: |
           set -e
