@@ -60,6 +60,17 @@ jobs:
           Path("key.properties").write_text(contenido)
           PY
 
+      - name: Verificar keystore y contraseña
+        env:
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+        run: |
+          set -e
+          keytool -list \
+            -keystore "$RUNNER_TEMP/muro-key.jks" \
+            -storepass "$KEY_STORE_PASSWORD" \
+            -alias muro
+          echo "Keystore y contraseña del almacén verificados."
+
       - name: Usar AAPT2 estándar en GitHub
         run: |
           python3 - <<'PY'
