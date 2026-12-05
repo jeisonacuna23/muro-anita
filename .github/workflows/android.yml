@@ -96,11 +96,16 @@ jobs:
         run: sha256sum "$RUNNER_TEMP/muro-key.jks"
 
       - name: Verificar keystore y contraseña
+        env:
+          KEY_STORE_PASSWORD_B64: ${{ secrets.KEY_STORE_PASSWORD_B64 }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           set -e
-          keytool -list \
-            -keystore "$RUNNER_TEMP/muro-key.jks" \
-            -storepass:env KEY_STORE_PASSWORD \
+          KEY_STORE_PASSWORD="$(printf '%s' "$KEY_STORE_PASSWORD_B64" | base64 --decode)"
+          export KEY_STORE_PASSWORD
+          keytool -list \\
+            -keystore "$RUNNER_TEMP/muro-key.jks" \\
+            -storepass:env KEY_STORE_PASSWORD \\
             -alias "$KEY_ALIAS"
           echo "Keystore y contraseña verificados."
 
