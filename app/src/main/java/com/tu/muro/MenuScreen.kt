@@ -64,6 +64,7 @@ fun MenuScreen(
     onAbrirEditor: () -> Unit
 ) {
     val scrollTimeline = rememberScrollState()
+    val scrollMenu = rememberScrollState()
 
     BoxWithConstraints(
         Modifier
@@ -75,17 +76,23 @@ fun MenuScreen(
             )
     ) {
         val anchoPantalla = maxWidth
-        val altoPantalla  = maxHeight
-        val tamTitulo     = (anchoPantalla.value * 0.125f).sp
-        val tamContador   = (anchoPantalla.value * 0.125f).sp
+        val altoPantalla = maxHeight
+
+        val tamTitulo = (anchoPantalla.value * 0.105f)
+            .coerceIn(27f, 40f).sp
+        val tamContador = (anchoPantalla.value * 0.105f)
+            .coerceIn(25f, 38f).sp
+
+        val margenHorizontal = if (anchoPantalla < 360.dp) 14.dp else 20.dp
 
         Column(
             Modifier
                 .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 28.dp),
+                .verticalScroll(scrollMenu)
+                .padding(horizontal = margenHorizontal)
+                .padding(top = 24.dp, bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-
             Text(
                 "Jeison & Anita",
                 fontFamily = PLAYFAIR,
@@ -115,50 +122,62 @@ fun MenuScreen(
 
             MensajeColonizado()
 
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(18.dp))
 
             Row(
                 Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Button(
                     onClick = onAbrirAlbum,
                     modifier = Modifier.weight(1f).height(56.dp),
                     shape = RoundedCornerShape(18.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.White)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.White
+                    ),
+                    contentPadding = PaddingValues(horizontal = 6.dp)
                 ) {
                     Text(
                         "Ver álbum 📷",
-                        fontSize = 16.sp,
+                        fontSize = 14.sp,
                         color = Color(0xFF1976D2),
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Medium,
+                        textAlign = TextAlign.Center
                     )
                 }
+
                 Button(
                     onClick = onAbrirVideos,
                     modifier = Modifier.weight(1f).height(56.dp),
                     shape = RoundedCornerShape(18.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.White)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.White
+                    ),
+                    contentPadding = PaddingValues(horizontal = 6.dp)
                 ) {
                     Text(
                         "NO ABRIR!",
-                        fontSize = 16.sp,
+                        fontSize = 14.sp,
                         color = Color(0xFF1976D2),
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Medium,
+                        textAlign = TextAlign.Center
                     )
                 }
             }
 
             if (MODO_EDITOR) {
                 Spacer(Modifier.height(10.dp))
+
                 Button(
                     onClick = onAbrirEditor,
-                    modifier = Modifier.fillMaxWidth().height(44.dp),
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
                     shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0x33FFFFFF))
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0x33FFFFFF)
+                    )
                 ) {
                     Text(
-                        "\u270D\uFE0F  Anadir hito",
+                        "✍️  Añadir hito",
                         fontSize = 14.sp,
                         color = Color.White,
                         fontWeight = FontWeight.Medium
