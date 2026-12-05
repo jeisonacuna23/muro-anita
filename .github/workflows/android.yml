@@ -60,6 +60,9 @@ jobs:
           Path("key.properties").write_text(contenido)
           PY
 
+      - name: Comparar huella del keystore
+        run: sha256sum "$RUNNER_TEMP/muro-key.jks"
+
       - name: Verificar keystore y contraseña
         env:
           KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
