@@ -71,7 +71,7 @@ jobs:
               linea for linea in lineas
               if not linea.strip().startswith("android.aapt2FromMavenOverride=")
           ]
-          archivo.write_text("\\n".join(lineas) + "\\n")
+          archivo.write_text("\n".join(lineas) + "\n")
           print("Configuración AAPT2 específica de Termux retirada en el runner.")
           PY
 
