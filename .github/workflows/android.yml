@@ -31,48 +31,78 @@ jobs:
       - name: Configurar firma
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_STORE_PASSWORD_B64: ${{ secrets.KEY_STORE_PASSWORD_B64 }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -e
 
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/muro-key.jks"
 
+          KEY_STORE_PASSWORD="$(printf '%s' "$KEY_STORE_PASSWORD_B64" | base64 --decode)"
+          export KEY_STORE_PASSWORD
+
           python3 - <<'PY'
           import os
           from pathlib import Path
 
           def escapar(valor):
-              return (valor.replace("\\", "\\\\")
-                           .replace("=", "\\=")
-                           .replace(":", "\\:")
-                           .replace("#", "\\#")
-                           .replace("!", "\\!"))
+              resultado = []
+              for i, c in enumerate(valor):
+                  n = ord(c)
+                  if c == '\\':
+                      resultado.append('\\\\')
+                  elif c == '\t':
+                      resultado.append('\\t')
+                  elif c == '\n':
+                      resultado.append('\\n')
+                  elif c == '\r':
+                      resultado.append('\\r')
+                  elif c == '\f':
+                      resultado.append('\\f')
+                  elif c in '=:#!' or (c == ' ' and i == 0):
+                      resultado.append('\\' + c)
+                  elif n > 0xFFFF:
+                      n -= 0x10000
+                      resultado.append('\\u%04X\\u%04X' % (
+                          0xD800 + (n >> 10),
+                          0xDC00 + (n & 0x3FF)
+                      ))
+                  elif n > 0xFF:
+                      resultado.append('\\u%04X' % n)
+                  else:
+                      resultado.append(c)
+              return ''.join(resultado)
 
-          contenido = (
-              "storeFile=" + str(Path(os.environ["RUNNER_TEMP"]) / "muro-key.jks") + "\n"
-              "storePassword=" + escapar(os.environ["KEY_STORE_PASSWORD"]) + "\n"
-              "keyAlias=" + escapar(os.environ["KEY_ALIAS"]) + "\n"
-              "keyPassword=" + escapar(os.environ["KEY_PASSWORD"]) + "\n"
+          propiedades = {
+              "storeFile": os.environ["RUNNER_TEMP"] + "/muro-key.jks",
+              "storePassword": os.environ["KEY_STORE_PASSWORD"],
+              "keyAlias": os.environ["KEY_ALIAS"],
+              "keyPassword": os.environ["KEY_PASSWORD"],
+          }
+
+          contenido = "\n".join(
+              f"{clave}={escapar(valor)}"
+              for clave, valor in propiedades.items()
+          ) + "\n"
+
+          Path("key.properties").write_bytes(
+              contenido.encode("ISO-8859-1")
           )
-
-          Path("key.properties").write_text(contenido)
+          print("Archivo temporal de firma configurado.")
           PY
 
       - name: Comparar huella del keystore
         run: sha256sum "$RUNNER_TEMP/muro-key.jks"
 
       - name: Verificar keystore y contraseña
-        env:
-          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
         run: |
           set -e
           keytool -list \
             -keystore "$RUNNER_TEMP/muro-key.jks" \
-            -storepass "$KEY_STORE_PASSWORD" \
-            -alias muro
-          echo "Keystore y contraseña del almacén verificados."
+            -storepass:env KEY_STORE_PASSWORD \
+            -alias "$KEY_ALIAS"
+          echo "Keystore y contraseña verificados."
 
       - name: Usar AAPT2 estándar en GitHub
         run: |
